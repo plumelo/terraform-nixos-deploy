@@ -32,7 +32,6 @@ module "sops" {
   path     = var.sops_file
   key      = var.sops_key
   dest     = var.sops_dest
-  sudo     = var.sudo
   triggers = var.extra_triggers
 }
 

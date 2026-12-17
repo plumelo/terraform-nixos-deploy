@@ -25,12 +25,6 @@ variable "dest" {
   description = "Destination path on target host"
 }
 
-variable "sudo" {
-  type        = bool
-  default     = false
-  description = "Use sudo to create the destination folder and install the key"
-}
-
 variable "triggers" {
   type        = list(string)
   default     = []
