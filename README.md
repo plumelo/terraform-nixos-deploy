@@ -147,6 +147,16 @@ module "sops" {
 }
 ```
 
+With `sudo`, the destination folder is created with sudo and the key is staged in `/tmp`, then moved into place with `sudo install` (root-owned 0600):
+
+```hcl
+module "sops" {
+  # ...
+  dest = "/var/lib/sops-nix/key.txt"
+  sudo = true
+}
+```
+
 **Outputs:**
 - `id` — Resource ID for use as trigger in dependent resources
 
