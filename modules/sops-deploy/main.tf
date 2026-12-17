@@ -26,7 +26,7 @@ resource "terraform_data" "deploy" {
 
   provisioner "remote-exec" {
     inline = [
-      "[ -d ${local.dest_folder} ] || mkdir -p ${local.dest_folder}",
+      "[ -d ${local.dest_folder} ] || ${var.sudo ? "sudo " : ""}mkdir -p ${local.dest_folder}",
     ]
   }
 
@@ -37,9 +37,18 @@ resource "terraform_data" "deploy" {
     EOT
   }
 
+  # With sudo, the key is staged in /tmp (user-writable) and moved into
+  # place with sudo install (root-owned 0600); without it, upload directly.
   provisioner "file" {
     source      = "${path.module}/${self.id}/key.txt"
-    destination = var.dest
+    destination = var.sudo ? "/tmp/sops-key-${self.id}" : var.dest
+  }
+
+  provisioner "remote-exec" {
+    inline = var.sudo ? [
+      "sudo install -m 600 -o root -g root /tmp/sops-key-${self.id} ${var.dest}",
+      "rm -f /tmp/sops-key-${self.id}",
+    ] : ["true"]
   }
 
   provisioner "local-exec" {
