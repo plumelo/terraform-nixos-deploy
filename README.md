@@ -44,19 +44,20 @@ module "deploy" {
 
 ### nixos-deploy (root)
 
-All-in-one module that combines `nix-drv`, `nixos-rebuild`, and optionally `sops-deploy` into a single convenient module. This is the default entrypoint when using `source = "plumelo/deploy/nixos"`.
+All-in-one module that combines `nix-drv`, `nixos-rebuild`, and optionally `sops-deploy` into a single convenient module. Set `build_on_target = true` to build on the target host instead of locally. This is the default entrypoint when using `source = "plumelo/deploy/nixos"`.
 
 ```hcl
 module "deploy" {
-  source         = "plumelo/deploy/nixos"
-  version        = "1.0.1"
-  attribute      = ".#nixosConfigurations.myhost"
-  target_host    = "192.168.1.100"
-  target_user    = "root"
-  sudo           = false
-  allow_unfree   = false
-  sops_file      = "${path.module}/sops.yaml"
-  extra_triggers = [var.instance.mac_address]
+  source          = "plumelo/deploy/nixos"
+  version         = "1.0.1"
+  attribute       = ".#nixosConfigurations.myhost"
+  target_host     = "192.168.1.100"
+  target_user     = "root"
+  sudo            = false
+  build_on_target = false
+  allow_unfree    = false
+  sops_file       = "${path.module}/sops.yaml"
+  extra_triggers  = [var.instance.mac_address]
 }
 ```
 
@@ -120,15 +121,18 @@ Runs `nixos-rebuild switch` against a remote host over SSH. Uses `--flake` to de
 
 ```hcl
 module "deploy" {
-  source      = "plumelo/deploy/nixos//modules/nixos-rebuild"
-  version     = "1.0.1"
-  attribute   = ".#nixosConfigurations.myhost"
-  target_host = "192.168.1.100"
-  target_user = "root"
-  sudo        = false
-  triggers    = [module.nix_build.out]
+  source          = "plumelo/deploy/nixos//modules/nixos-rebuild"
+  version         = "1.0.1"
+  attribute       = ".#nixosConfigurations.myhost"
+  target_host     = "192.168.1.100"
+  target_user     = "root"
+  sudo            = false
+  build_on_target = false
+  triggers        = [module.nix_build.out]
 }
 ```
+
+Set `build_on_target = true` to build the system closure on the target host instead of locally. This sets `--build-host` to `target_user@target_host`, so the deployment machine only evaluates the derivation and the target builds and activates it without receiving a closure copy. The target must have Nix with flakes enabled and access to fetch its inputs. Do not combine it with `nix-build` in the build pipeline, which already builds locally.
 
 ### sops-deploy
 
@@ -203,6 +207,7 @@ module "deploy" {
 
 - **Terraform** >= 1.4
 - **Nix** with flakes enabled on the machine running Terraform
+- **Nix** with flakes enabled on target hosts when `build_on_target = true`
 - **jq** for JSON processing in shell scripts
 - **SSH agent** running with deploy key loaded (for `nixos-rebuild`)
 - **sops** CLI (for `sops-deploy`)

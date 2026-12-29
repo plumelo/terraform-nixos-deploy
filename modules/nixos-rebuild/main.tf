@@ -14,6 +14,7 @@ locals {
     "-o StrictHostKeyChecking=no",
     "-o UserKnownHostsFile=/dev/null",
   ]))
+  build_host_flag = var.build_on_target ? " --build-host ${var.target_user}@${var.target_host}" : ""
 }
 
 resource "terraform_data" "nixos_rebuild" {
@@ -22,7 +23,7 @@ resource "terraform_data" "nixos_rebuild" {
   provisioner "local-exec" {
     command = <<-EOT
       NIX_SSHOPTS="${local.ssh_opts}" \
-        nixos-rebuild switch --no-reexec --flake ${var.attribute} --target-host ${var.target_user}@${var.target_host}${var.sudo ? " --sudo" : ""}
+        nixos-rebuild switch --no-reexec --flake ${var.attribute} --target-host ${var.target_user}@${var.target_host}${local.build_host_flag}${var.sudo ? " --sudo" : ""}
     EOT
   }
 }

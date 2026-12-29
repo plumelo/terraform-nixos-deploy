@@ -15,4 +15,4 @@ terraform init
 terraform apply
 ```
 
-Set `target_host` to the IP or hostname of the remote NixOS machine.
+Set `target_host` to the IP or hostname of the remote NixOS machine. Set `build_on_target = true` to build the closure on the target instead of locally (requires Nix with flakes enabled on the target).
