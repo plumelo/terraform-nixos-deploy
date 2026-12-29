@@ -44,13 +44,14 @@ module "derivation" {
 }
 
 module "deploy" {
-  source         = "../nixos-rebuild"
-  attribute      = local.flake_attribute
-  target_host    = var.target_host
-  target_user    = var.target_user
-  sudo           = var.sudo
-  forward_agent  = var.forward_agent
-  identity_agent = var.identity_agent
+  source          = "../nixos-rebuild"
+  attribute       = local.flake_attribute
+  target_host     = var.target_host
+  target_user     = var.target_user
+  sudo            = var.sudo
+  build_on_target = var.build_on_target
+  forward_agent   = var.forward_agent
+  identity_agent  = var.identity_agent
   triggers = concat(
     [module.derivation.result.drv],
     var.sops_file != null ? [module.sops[0].id] : [],

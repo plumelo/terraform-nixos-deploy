@@ -32,6 +32,12 @@ variable "sudo" {
   description = "Use sudo for remote commands"
 }
 
+variable "build_on_target" {
+  type        = bool
+  default     = false
+  description = "Build the system closure on the target host instead of locally (sets --build-host to target_user@target_host). Requires Nix with flakes enabled on the target."
+}
+
 variable "triggers" {
   type        = list(string)
   default     = []
